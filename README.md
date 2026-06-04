@@ -71,8 +71,6 @@ scripts/ensure-build.js
 dist/                Production build (generated)
 ```
 
-The original standalone demo is kept as `market-shaping-readiness-command-centre.html` for reference.
-
 ## Deployment notes
 
 - Run `npm run build` before `npm start` (enforced by `prestart`).
