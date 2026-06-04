@@ -33,6 +33,15 @@ curl http://localhost:3000/health
 # {"status":"ok","env":"production"}
 ```
 
+## Vercel
+
+The app deploys as a **static SPA** from `dist/` (see `vercel.json`). Vercel runs `npm run build` automatically; do not set the output directory to `public`.
+
+```bash
+# Optional: deploy from CLI
+npx vercel
+```
+
 ## Docker
 
 ```bash
