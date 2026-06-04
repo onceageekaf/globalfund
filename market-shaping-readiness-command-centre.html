@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market-Shaping Readiness Command Centre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F3F0E9;
+    --surface:#FBFAF6;
+    --ink:#1A1A17;
+    --ink-soft:#54514A;
+    --line:#E2DDD1;
+    --line-strong:#CFC8B8;
+    --teal:#14564E;        /* procurement-ready / primary */
+    --teal-soft:#E4EDEA;
+    --terra:#B85C38;       /* missing middle */
+    --terra-soft:#F3E3DA;
+    --slate:#6B7280;       /* early / research */
+    --slate-soft:#E8E7E3;
+    --amber:#C8932A;
+    --shadow:0 1px 2px rgba(26,26,23,.04),0 8px 24px rgba(26,26,23,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--paper);color:var(--ink);font-family:"IBM Plex Sans",-apple-system,Segoe UI,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+  .wrap{max-width:1280px;margin:0 auto;padding:0 28px}
+
+  /* ---------- header ---------- */
+  header.top{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FBFAF6,#F3F0E9)}
+  .top-inner{display:flex;justify-content:space-between;align-items:flex-end;padding:30px 28px 22px;max-width:1280px;margin:0 auto;gap:24px;flex-wrap:wrap}
+  .brand-eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--terra);font-weight:500}
+  h1{font-family:"Fraunces",Georgia,serif;font-weight:600;font-size:33px;line-height:1.08;letter-spacing:-.01em;margin-top:7px;max-width:640px}
+  .sub{color:var(--ink-soft);font-size:14px;margin-top:9px;max-width:560px}
+  .tag-meta{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ink-soft);line-height:1.7}
+  .tag-meta b{color:var(--ink);font-weight:600}
+  .ngms-pill{display:inline-block;margin-top:6px;border:1px solid var(--line-strong);border-radius:99px;padding:3px 10px;font-size:10.5px;letter-spacing:.04em;color:var(--teal);background:var(--teal-soft)}
+
+  /* ---------- kpi strip ---------- */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-bottom:1px solid var(--line);background:var(--surface)}
+  .kpi{padding:18px 24px;border-right:1px solid var(--line)}
+  .kpi:last-child{border-right:none}
+  .kpi .n{font-family:"Fraunces",serif;font-size:30px;font-weight:600;line-height:1}
+  .kpi .n small{font-size:15px;color:var(--ink-soft);font-weight:400}
+  .kpi .l{font-size:11.5px;color:var(--ink-soft);margin-top:6px;letter-spacing:.01em}
+  .kpi.accent .n{color:var(--terra)}
+
+  /* ---------- section scaffolding ---------- */
+  section{padding:32px 0 8px}
+  .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:4px;flex-wrap:wrap}
+  .sec-head h2{font-family:"Fraunces",serif;font-weight:600;font-size:21px;letter-spacing:-.01em}
+  .sec-head .note{font-size:12.5px;color:var(--ink-soft);max-width:520px;text-align:right}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:5px}
+
+  /* ---------- matrix ---------- */
+  .matrix-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 8px 0;margin-top:18px;position:relative;overflow:hidden}
+  svg.matrix{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:20px;flex-wrap:wrap;padding:14px 18px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-soft);align-items:center}
+  .legend .dot{display:inline-block;width:11px;height:11px;border-radius:99px;margin-right:7px;vertical-align:-1px}
+  .legend .grp{display:flex;align-items:center}
+  .legend .hint{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.03em}
+
+  .bubble{cursor:pointer;transition:opacity .15s}
+  .bubble circle{transition:r .15s,stroke-width .15s}
+  .bubble:hover circle{stroke-width:2.4px}
+  .bubble text{font-family:"IBM Plex Mono",monospace;font-size:9px;fill:var(--ink);pointer-events:none}
+  .dim-out{opacity:.16}
+  .zone-label{font-family:"Fraunces",serif;font-style:italic;font-size:13px;fill:var(--terra)}
+  .axis-label{font-family:"IBM Plex Sans",sans-serif;font-size:11.5px;fill:var(--ink-soft);font-weight:500}
+  .tick{font-family:"IBM Plex Mono",monospace;font-size:9px;fill:var(--ink-soft)}
+
+  /* ---------- controls ---------- */
+  .controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px;margin-bottom:14px}
+  .controls input[type=search]{font-family:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:7px;background:var(--surface);width:230px;color:var(--ink)}
+  .controls input[type=search]:focus{outline:none;border-color:var(--teal)}
+  .chip{font-family:"IBM Plex Sans",sans-serif;font-size:12px;padding:7px 13px;border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;cursor:pointer;color:var(--ink-soft);transition:all .12s;user-select:none}
+  .chip:hover{border-color:var(--ink-soft)}
+  .chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .chip.on.terra{background:var(--terra);border-color:var(--terra)}
+  .spacer{flex:1}
+  .toggle{font-size:12px;color:var(--ink-soft);display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+
+  /* ---------- table ---------- */
+  .tbl-wrap{background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-soft);padding:13px 14px;border-bottom:1px solid var(--line-strong);cursor:pointer;white-space:nowrap;user-select:none}
+  thead th.num{text-align:right}
+  thead th:hover{color:var(--ink)}
+  thead th .arr{opacity:.4;font-size:9px}
+  tbody tr{border-bottom:1px solid var(--line);cursor:pointer;transition:background .1s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:var(--teal-soft)}
+  td{padding:12px 14px;vertical-align:middle}
+  td.num{text-align:right;font-family:"IBM Plex Mono",monospace}
+  .tname{font-weight:600;font-size:13.5px}
+  .tvendor{font-size:11.5px;color:var(--ink-soft);margin-top:1px}
+  .status-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap;letter-spacing:.02em}
+  .st-mid{background:var(--terra-soft);color:var(--terra)}
+  .st-ready{background:var(--teal-soft);color:var(--teal)}
+  .st-early{background:var(--slate-soft);color:var(--slate)}
+  .score-cell{display:flex;align-items:center;gap:9px;justify-content:flex-end}
+  .score-bar{width:54px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;flex-shrink:0}
+  .score-bar i{display:block;height:100%;border-radius:99px}
+  .scorenum{font-weight:600;min-width:24px;text-align:right}
+  .dz{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-soft)}
+  .disease-dots{display:flex;gap:3px}
+  .dd{width:7px;height:7px;border-radius:99px;background:var(--line-strong)}
+  .dd.on{background:var(--teal)}
+
+  /* ---------- detail drawer ---------- */
+  .scrim{position:fixed;inset:0;background:rgba(26,26,23,.28);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:480px;max-width:92vw;background:var(--paper);box-shadow:-12px 0 40px rgba(26,26,23,.18);transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);z-index:50;overflow-y:auto}
+  .drawer.open{transform:translateX(0)}
+  .dr-head{padding:26px 28px 18px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#FBFAF6,#F3F0E9);position:sticky;top:0;z-index:2}
+  .dr-close{position:absolute;top:20px;right:22px;font-size:22px;line-height:1;color:var(--ink-soft);cursor:pointer;border:none;background:none;font-family:inherit}
+  .dr-close:hover{color:var(--ink)}
+  .dr-status{font-size:10.5px;font-weight:600;letter-spacing:.03em}
+  .dr-head h3{font-family:"Fraunces",serif;font-weight:600;font-size:24px;line-height:1.12;margin:8px 0 3px;letter-spacing:-.01em;max-width:380px}
+  .dr-vendor{font-size:12.5px;color:var(--ink-soft);font-family:"IBM Plex Mono",monospace}
+  .dr-body{padding:22px 28px 60px}
+  .dr-composite{display:flex;align-items:baseline;gap:10px;margin-bottom:20px}
+  .dr-composite .big{font-family:"Fraunces",serif;font-size:46px;font-weight:600;line-height:1}
+  .dr-composite .lbl{font-size:11.5px;color:var(--ink-soft);line-height:1.3}
+  .dr-section-t{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);margin:22px 0 11px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .dr-desc{font-size:13.5px;color:var(--ink);line-height:1.55}
+  .bar-row{display:grid;grid-template-columns:148px 1fr 30px;align-items:center;gap:10px;margin-bottom:9px;font-size:12px}
+  .bar-row .bl{color:var(--ink-soft)}
+  .bar-track{height:7px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar-track i{display:block;height:100%;border-radius:99px}
+  .bar-row .bv{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+  .pill-row{display:flex;flex-wrap:wrap;gap:7px}
+  .mini-pill{font-size:11.5px;padding:4px 10px;border:1px solid var(--line-strong);border-radius:99px;background:var(--surface);color:var(--ink)}
+  .action-box{background:var(--terra-soft);border:1px solid #E8C9B8;border-radius:9px;padding:14px 16px;font-size:13px;line-height:1.5}
+  .action-box .at{font-weight:600;color:var(--terra);font-size:11px;letter-spacing:.04em;text-transform:uppercase;margin-bottom:5px;font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- footer ---------- */
+  footer{margin-top:42px;border-top:1px solid var(--line);padding:22px 0 40px;font-size:11.5px;color:var(--ink-soft);line-height:1.6}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-start}
+  footer b{color:var(--ink)}
+  .disclaimer{max-width:560px}
+
+  @media(max-width:880px){
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .kpi:nth-child(2){border-right:none}
+    h1{font-size:26px}
+    .sec-head .note{text-align:left}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div>
+      <div class="brand-eyebrow">NextGen Market Shaping · Pillar 1 → Pillar 2</div>
+      <h1>Market-Shaping Readiness Command Centre</h1>
+      <p class="sub">A manufacturability-first lens on candidate health technologies — scoring not just whether a tool works, but whether it can be <em>made near the point of need</em> and reach quality-assured procurement at scale.</p>
+    </div>
+    <div class="tag-meta">
+      Scope: <b>Diagnostics &amp; screening</b><br>
+      Diseases: <b>HIV · TB · Malaria</b><br>
+      Technologies assessed: <b>12</b><br>
+      <span class="ngms-pill">Demo · illustrative scoring</span>
+    </div>
+  </div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><div class="n" id="kpi-total">12</div><div class="l">Candidate technologies assessed</div></div>
+  <div class="kpi accent"><div class="n" id="kpi-mid">0</div><div class="l">In the “missing middle” — high value, not yet procurable</div></div>
+  <div class="kpi"><div class="n" id="kpi-ready">0</div><div class="l">Procurement-ready (PQ pathway clear)</div></div>
+  <div class="kpi"><div class="n" id="kpi-span">0</div><div class="l">Span ≥2 of the three GF diseases</div></div>
+</div>
+
+<section class="wrap">
+  <div class="sec-head">
+    <div>
+      <div class="kicker">The thesis, in one chart</div>
+      <h2>Where the market-shaping opportunity lives</h2>
+    </div>
+    <div class="note">The Global Fund procures <em>downstream</em> of WHO prequalification. High-value tools that aren’t yet procurable fall into a structural gap. That gap — the shaded zone — is where deliberate market shaping changes adoption curves fastest.</div>
+  </div>
+
+  <div class="matrix-card">
+    <svg class="matrix" id="matrix" viewBox="0 0 980 540" preserveAspectRatio="xMidYMid meet" aria-label="Strategic value vs procurement readiness matrix"></svg>
+    <div class="legend">
+      <span class="grp"><span class="dot" style="background:var(--terra)"></span>Missing middle</span>
+      <span class="grp"><span class="dot" style="background:var(--teal)"></span>Procurement-ready</span>
+      <span class="grp"><span class="dot" style="background:var(--slate)"></span>Early / research-stage</span>
+      <span class="grp" style="margin-left:8px">Bubble size = portfolio span (diseases covered)</span>
+      <span class="hint">▸ click any bubble for the full assessment</span>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="sec-head">
+    <div>
+      <div class="kicker">Portfolio</div>
+      <h2>Scored technology register</h2>
+    </div>
+    <div class="note">Composite readiness blends clinical performance, distributed manufacturability, regulatory pathway, portfolio span and co-financing depth. Sort any column; click a row to open the assessment.</div>
+  </div>
+
+  <div class="controls">
+    <input type="search" id="search" placeholder="Search technologies…" autocomplete="off">
+    <span class="chip" data-d="hiv">HIV</span>
+    <span class="chip" data-d="tb">TB</span>
+    <span class="chip" data-d="malaria">Malaria</span>
+    <div class="spacer"></div>
+    <label class="toggle"><input type="checkbox" id="mid-only"> Highlight missing middle only</label>
+  </div>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th data-sort="name">Technology <span class="arr"></span></th>
+          <th data-sort="status">Status <span class="arr"></span></th>
+          <th data-sort="diseases" class="num">Span <span class="arr"></span></th>
+          <th data-sort="manufac" class="num">Manufactur&shy;ability <span class="arr"></span></th>
+          <th data-sort="readiness" class="num">PQ readiness <span class="arr"></span></th>
+          <th data-sort="composite" class="num">Readiness <span class="arr">▼</span></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="disclaimer">
+      <b>Demonstration instrument.</b> Technology characteristics are drawn from public sources; composite scores are <em>illustrative outputs of the assessment framework</em> shown to demonstrate method, not validated procurement guidance. A live engagement would populate scores through structured expert review and manufacturer engagement.
+    </div>
+    <div style="text-align:right">
+      Prepared by <b>Atom Factory</b> · distributed research-grade manufacturing<br>
+      Framework: manufacturability-first readiness assessment for NGMS<br>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10.5px">v0.1 · scoping demo</span>
+    </div>
+  </div>
+</footer>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+
+<script>
+/* ---------------- DATA ----------------
+   Dimensions are 0–100. composite = weighted blend.
+   diseases: which of HIV/TB/Malaria the platform addresses (plus 'extra' note).
+   procReadiness drives x-axis; strategicValue drives y-axis (computed below). */
+const DIMS = [
+  ["clinical","Clinical / programmatic performance"],
+  ["manufac","Distributed manufacturability"],
+  ["readiness","Regulatory readiness / time-to-PQ"],
+  ["span","Portfolio span (multi-disease)"],
+  ["cofin","Co-financing depth"],
+  ["leverage","Market-shaping leverage"]
+];
+
+const TECH = [
+  {
+    id:"octopi", name:"Octopi / Squid", vendor:"Cephla Inc · Prakash Lab, Stanford",
+    diseases:["malaria","tb"], extra:"sickle cell, STIs, schistosomiasis",
+    clinical:85, manufac:92, readiness:40, span:95, cofin:68, leverage:88,
+    desc:"Open-source, AI-powered automated microscope. Scans ~1M blood cells/min (≈100× manual microscopy), battery/solar-powered, near-100% specificity at low parasitaemia. Firmware and software fully open on GitHub — a single platform spanning malaria, TB, sickle cell and STIs.",
+    manufacNote:"Open hardware on commodity optics — the single most locally-manufacturable, locally-repairable platform in the set. Built for distributed production.",
+    pqNote:"Not yet WHO-prequalified. Sits as capital microscopy equipment, outside the RDT/molecular procurement lanes the Fund knows well.",
+    cofinList:["Gates Foundation","Moore Foundation","Wellcome Leap","Unitaid MADE (PATH)"],
+    action:"Catalytic introduction grant + a distributed-manufacture pilot: validate one regional assembly node against a WHO-PQ dossier. The open architecture makes this the flagship proof of the manufacturability-first thesis."
+  },
+  {
+    id:"truenat", name:"Truenat", vendor:"Molbio Diagnostics · India",
+    diseases:["tb"], extra:"expanding multiplex menu",
+    clinical:88, manufac:80, readiness:86, span:55, cofin:78, leverage:80,
+    desc:"Chip-based, battery-operated molecular (RT-PCR) point-of-care platform. WHO-recommended for TB and rifampicin resistance. Already manufactured at scale in the Global South — a working template for what regional production looks like.",
+    manufacNote:"Proof that Global-South molecular manufacturing is viable today. The template to study, not just a product to procure.",
+    pqNote:"WHO-recommended for TB; established procurement pathway. The lever here is pricing and menu expansion, not introduction.",
+    cofinList:["Unitaid","Stop TB Partnership / GDF","FIND"],
+    action:"Use as the regional-manufacturing reference case. Market-shaping focus: collaborative procurement and tech-transfer terms that widen the assay menu across the portfolio."
+  },
+  {
+    id:"genexpert", name:"GeneXpert", vendor:"Cepheid · USA",
+    diseases:["hiv","tb"], extra:"HPV, multiple assays",
+    clinical:92, manufac:30, readiness:96, span:72, cofin:60, leverage:48,
+    desc:"The incumbent molecular diagnostic backbone for TB and HIV viral load. Clinically excellent and fully prequalified — but proprietary, centrally manufactured, with closed high-cost cartridges. The contrast case to everything the framework rewards.",
+    manufacNote:"Antithesis of distributed manufacturing: closed cartridges, single-source supply, no regional production route. A supply-security risk precisely because it cannot be made near the point of need.",
+    pqNote:"Fully prequalified and widely procured. Market-shaping here is well-trodden — cartridge pricing negotiation.",
+    cofinList:["Already Global Fund / PEPFAR procured"],
+    action:"Benchmark, not target. Its closed model is the argument for cultivating open, regionally-manufacturable alternatives as a supply-resilience hedge."
+  },
+  {
+    id:"cad4tb", name:"CAD for chest X-ray", vendor:"CAD4TB (Delft) · qXR (Qure.ai)",
+    diseases:["tb"], extra:"software, any compatible X-ray",
+    clinical:80, manufac:96, readiness:78, span:40, cofin:64, leverage:78,
+    desc:"AI software that reads digital chest X-rays for TB screening. WHO-recommended as a screening aid. As software, it has effectively zero marginal manufacturing cost and is infinitely distributable — a different shape of market-shaping problem.",
+    manufacNote:"Software: zero marginal manufacture, infinitely distributable. The constraint is hardware (X-ray units) and validation, not production.",
+    pqNote:"WHO-recommended for TB screening; procurement frameworks emerging. Pairing with portable X-ray is the unlock.",
+    cofinList:["Stop TB Partnership","Gates Foundation","FIND"],
+    action:"Bundle with ultraportable digital X-ray as a screening package; shape the market for the hardware layer rather than the algorithm."
+  },
+  {
+    id:"fujilam", name:"FujiLAM (SILVAMP TB LAM)", vendor:"Fujifilm · partners",
+    diseases:["tb","hiv"], extra:"TB in people living with HIV",
+    clinical:72, manufac:55, readiness:52, span:60, cofin:70, leverage:76,
+    desc:"Next-generation urine lateral-flow TB test with markedly higher sensitivity than the first-generation LF-LAM, especially for TB in people living with HIV. In advanced evaluation — a high-value tool stuck short of routine procurement.",
+    manufacNote:"Lateral-flow format is among the more regionally-manufacturable diagnostic types; African RDT lines could in principle adopt it post-transfer.",
+    pqNote:"Advancing through evaluation but not yet at routine PQ/scale. A clear missing-middle candidate.",
+    cofinList:["Unitaid","Gates Foundation","FIND"],
+    action:"Catalytic volume guarantee tied to a regional tech-transfer commitment — accelerate both PQ and African RDT manufacturing in one move."
+  },
+  {
+    id:"rdt", name:"Malaria RDTs (lateral flow)", vendor:"Multiple · incl. African producers",
+    diseases:["malaria"], extra:"HRP2/pLDH antigen tests",
+    clinical:78, manufac:74, readiness:94, span:30, cofin:66, leverage:55,
+    desc:"The workhorse of community malaria diagnosis: cheap, fast, no power needed. Procurement-mature, with African manufacturing now emerging via FIND/Unitaid regional initiatives. The frontier here is HRP2-deletion-proof tests and local production share.",
+    manufacNote:"Established African manufacturing pathway already forming — the closest thing to a distributed-manufacturing success in diagnostics.",
+    pqNote:"Mature procurement category. Shaping focus: shift volume share to quality-assured regional producers and hedge HRP2 deletions.",
+    cofinList:["Unitaid MADE","FIND","African DFIs / AfDB"],
+    action:"Demand-side commitment to regionally-manufactured, deletion-resilient RDTs — market shaping by procurement signal."
+  },
+  {
+    id:"hivst", name:"HIV self-test", vendor:"OraQuick &amp; others",
+    diseases:["hiv"], extra:"oral-fluid / blood self-test",
+    clinical:82, manufac:70, readiness:92, span:25, cofin:62, leverage:60,
+    desc:"Oral-fluid and blood-based HIV self-tests that move screening out of facilities entirely. Prequalified and increasingly procured; the shaping question is price, distribution model and regional supply rather than introduction.",
+    manufacNote:"Lateral-flow self-tests are a viable regional-manufacturing target; demand is large and predictable.",
+    pqNote:"Prequalified, scaling. Mature category with room to localise supply.",
+    cofinList:["PEPFAR","Unitaid","Gates Foundation"],
+    action:"Fold into regional RDT manufacturing strategy; shape last-mile distribution economics."
+  },
+  {
+    id:"portablexray", name:"Ultraportable digital X-ray", vendor:"Fujifilm · Delft · others",
+    diseases:["tb"], extra:"pairs with CAD",
+    clinical:79, manufac:48, readiness:74, span:30, cofin:58, leverage:72,
+    desc:"Battery-powered, backpack-scale digital radiography that takes TB screening into communities. The natural hardware partner to CAD software — together a deployable active-case-finding package.",
+    manufacNote:"Higher-complexity electronics; near-term regional play is assembly/service rather than full manufacture.",
+    pqNote:"Regulated medical device with clearer approval routes than novel diagnostics; procurement frameworks developing.",
+    cofinList:["Stop TB Partnership","Gates Foundation"],
+    action:"Procure as a CAD-bundled screening package; build regional service/assembly capacity to cut total cost of ownership."
+  },
+  {
+    id:"dualnets", name:"Dual-AI insecticide nets", vendor:"Vestergaard · BASF · others",
+    diseases:["malaria"], extra:"vector control (not diagnostic)",
+    clinical:90, manufac:62, readiness:90, span:30, cofin:72, leverage:70,
+    desc:"Pyrethroid-chlorfenapyr and PBO bed nets that overcome insecticide resistance — credited with averting tens of millions of malaria cases. An existing market-shaping success, now extending to local production in Nigeria.",
+    manufacNote:"Textile-based; local production is genuinely viable and underway (Nigeria). A model for moving from procurement to manufacture.",
+    pqNote:"WHO-prequalified vector-control product, heavily procured. Included as a market-shaping success benchmark.",
+    cofinList:["Global Fund (active)","PMI","African DFIs"],
+    action:"Reference success case for the framework: shows the full arc from catalytic introduction to regional manufacturing."
+  },
+  {
+    id:"sicklepoc", name:"Sickle cell point-of-care", vendor:"Gazelle (Hemex) · others",
+    diseases:[], extra:"sickle cell — portfolio adjacency",
+    clinical:80, manufac:66, readiness:64, span:20, cofin:50, leverage:65,
+    desc:"Portable point-of-care devices that diagnose sickle cell disease in minutes. Outside the core HIV/TB/malaria mandate, but a high-burden adjacency that multi-disease platforms (e.g. Octopi) can absorb at near-zero marginal cost.",
+    manufacNote:"Best captured as an added assay on a shared platform rather than a standalone device — the portfolio-span argument in action.",
+    pqNote:"Outside core mandate; relevant as platform leverage, not direct procurement.",
+    cofinList:["Novartis / sickle cell programmes","Gates Foundation","Regional health budgets"],
+    action:"Treat as evidence for platform consolidation: reward devices that absorb adjacent high-burden conditions for free."
+  },
+  {
+    id:"lamp", name:"LAMP molecular platforms", vendor:"Eiken &amp; others",
+    diseases:["tb","malaria"], extra:"isothermal amplification",
+    clinical:76, manufac:64, readiness:60, span:50, cofin:55, leverage:62,
+    desc:"Loop-mediated isothermal amplification — molecular sensitivity without thermal cycling, simpler and cheaper than PCR. Used for TB and malaria; a candidate middle path between RDTs and full molecular platforms.",
+    manufacNote:"Lower instrumentation complexity than PCR improves regional-manufacture and maintenance prospects.",
+    pqNote:"Partial recommendations exist by use-case; scattered procurement. A coordination/shaping opportunity.",
+    cofinList:["FIND","Unitaid"],
+    action:"Assess for niches where it out-economises both RDTs and GeneXpert; coordinate fragmented demand into a shapeable market."
+  },
+  {
+    id:"tongueswab", name:"Tongue-swab TB sampling", vendor:"Research-stage · multiple",
+    diseases:["tb"], extra:"non-sputum sampling",
+    clinical:62, manufac:78, readiness:35, span:25, cofin:48, leverage:70,
+    desc:"An emerging non-sputum sampling method — a simple tongue swab in place of sputum — that could dramatically simplify TB sample collection. Early-stage, but the consumable itself is trivially manufacturable anywhere.",
+    manufacNote:"The consumable is near-trivial to produce locally; the bottleneck is validation and integration with downstream molecular tests.",
+    pqNote:"Research-stage; no procurement pathway yet. Watch-list item for the framework.",
+    cofinList:["Gates Foundation","Academic / NIH","FIND"],
+    action:"Monitor; flag for catalytic support once paired with a validated molecular back-end. Low cost, high optionality."
+  }
+];
+
+/* ---- derive strategic value + status ---- */
+const DISEASE_LABEL={hiv:"HIV",tb:"TB",malaria:"Malaria"};
+function strategicValue(t){
+  // weighted: clinical .28, manufac .30, span .22, leverage .20
+  return Math.round(t.clinical*0.28 + t.manufac*0.30 + t.span*0.22 + t.leverage*0.20);
+}
+function composite(t){
+  // overall readiness blend: balances value with procurement-path realism
+  return Math.round(t.clinical*0.20 + t.manufac*0.24 + t.readiness*0.18 + t.span*0.16 + t.cofin*0.10 + t.leverage*0.12);
+}
+function status(t){
+  const sv=strategicValue(t);
+  if(t.readiness>=78) return "ready";
+  if(sv>=66 && t.readiness<78) return "mid";
+  return "early";
+}
+const STATUS_META={
+  mid:{label:"Missing middle",cls:"st-mid",color:"var(--terra)",raw:"#B85C38"},
+  ready:{label:"Procurement-ready",cls:"st-ready",color:"var(--teal)",raw:"#14564E"},
+  early:{label:"Early / research",cls:"st-early",color:"var(--slate)",raw:"#6B7280"}
+};
+TECH.forEach(t=>{t._sv=strategicValue(t);t._comp=composite(t);t._status=status(t);t._span=t.diseases.length;});
+
+/* ---------------- KPIs ---------------- */
+document.getElementById("kpi-total").textContent=TECH.length;
+document.getElementById("kpi-mid").textContent=TECH.filter(t=>t._status==="mid").length;
+document.getElementById("kpi-ready").textContent=TECH.filter(t=>t._status==="ready").length;
+document.getElementById("kpi-span").textContent=TECH.filter(t=>t._span>=2).length;
+
+/* ---------------- MATRIX ---------------- */
+const SVG_NS="http://www.w3.org/2000/svg";
+const M={l:64,r:40,t:30,b:58,w:980,h:540};
+const plotW=M.w-M.l-M.r, plotH=M.h-M.t-M.b;
+function px(v){return M.l + (v/100)*plotW;}
+function py(v){return M.t + plotH - (v/100)*plotH;}
+
+function el(tag,attrs,txt){
+  const e=document.createElementNS(SVG_NS,tag);
+  for(const k in attrs)e.setAttribute(k,attrs[k]);
+  if(txt!=null)e.textContent=txt;
+  return e;
+}
+function drawMatrix(){
+  const svg=document.getElementById("matrix");
+  svg.innerHTML="";
+
+  // missing-middle zone: high strategic value (y>=66), procurement readiness < 78 (x<78)
+  const zx=M.l, zy=M.t, zw=px(78)-M.l, zh=py(66)-M.t;
+  svg.appendChild(el("rect",{x:zx,y:zy,width:zw,height:zh,fill:"#B85C38",opacity:".07",rx:6}));
+  svg.appendChild(el("rect",{x:zx,y:zy,width:zw,height:zh,fill:"none",stroke:"#B85C38","stroke-dasharray":"3 4","stroke-width":1,opacity:".5",rx:6}));
+  const zlabel=el("text",{x:zx+14,y:zy+24,class:"zone-label"},"the missing middle");
+  svg.appendChild(zlabel);
+  svg.appendChild(el("text",{x:zx+14,y:zy+40,"font-family":"IBM Plex Mono, monospace","font-size":"9.5px",fill:"#B85C38",opacity:".85"},"high value · not yet procurable"));
+
+  // grid + ticks
+  [0,25,50,75,100].forEach(v=>{
+    svg.appendChild(el("line",{x1:px(v),y1:M.t,x2:px(v),y2:M.t+plotH,stroke:"#E2DDD1","stroke-width":1}));
+    svg.appendChild(el("text",{x:px(v),y:M.t+plotH+18,"text-anchor":"middle",class:"tick"},v));
+    svg.appendChild(el("line",{x1:M.l,y1:py(v),x2:M.l+plotW,y2:py(v),stroke:"#E2DDD1","stroke-width":1}));
+    svg.appendChild(el("text",{x:M.l-10,y:py(v)+3,"text-anchor":"end",class:"tick"},v));
+  });
+  // axes labels
+  svg.appendChild(el("text",{x:M.l+plotW/2,y:M.h-12,"text-anchor":"middle",class:"axis-label"},"Procurement readiness  ·  time-to-WHO-PQ  →"));
+  const yl=el("text",{x:18,y:M.t+plotH/2,"text-anchor":"middle",class:"axis-label",transform:`rotate(-90 18 ${M.t+plotH/2})`},"Strategic value  ·  impact × manufacturability × span  →");
+  svg.appendChild(yl);
+
+  // bubbles
+  TECH.forEach(t=>{
+    const g=el("g",{class:"bubble","data-id":t.id});
+    const cx=px(t.readiness), cy=py(t._sv);
+    const r=8 + (t._span)*4.2;          // size by portfolio span
+    const col=STATUS_META[t._status].raw;
+    g.appendChild(el("circle",{cx,cy,r,fill:col,"fill-opacity":".82",stroke:col,"stroke-width":1.2}));
+    // short label
+    const short = t.name.length>16 ? t.name.split(" ")[0] : t.name;
+    g.appendChild(el("text",{x:cx,y:cy-r-5,"text-anchor":"middle"},short));
+    g.addEventListener("click",()=>openDrawer(t.id));
+    svg.appendChild(g);
+  });
+}
+
+/* ---------------- TABLE ---------------- */
+let sortKey="composite", sortDir=-1;
+let activeDiseases=new Set();
+let midOnly=false;
+let searchTerm="";
+
+const SORT_VAL={
+  name:t=>t.name.toLowerCase(),
+  status:t=>({mid:0,early:1,ready:2})[t._status],
+  diseases:t=>t._span,
+  manufac:t=>t.manufac,
+  readiness:t=>t.readiness,
+  composite:t=>t._comp
+};
+function barColor(v){return v>=75?"var(--teal)":v>=55?"var(--amber)":"var(--slate)";}
+
+function filtered(){
+  return TECH.filter(t=>{
+    if(midOnly && t._status!=="mid") return false;
+    if(activeDiseases.size){
+      let hit=false; activeDiseases.forEach(d=>{if(t.diseases.includes(d))hit=true;});
+      if(!hit) return false;
+    }
+    if(searchTerm){
+      const hay=(t.name+" "+t.vendor+" "+t.extra).toLowerCase();
+      if(!hay.includes(searchTerm)) return false;
+    }
+    return true;
+  });
+}
+function renderTable(){
+  const tb=document.getElementById("tbody");
+  tb.innerHTML="";
+  const rows=filtered().sort((a,b)=>{
+    const va=SORT_VAL[sortKey](a), vb=SORT_VAL[sortKey](b);
+    if(va<vb) return -1*sortDir;
+    if(va>vb) return 1*sortDir;
+    return 0;
+  });
+  rows.forEach(t=>{
+    const sm=STATUS_META[t._status];
+    const tr=document.createElement("tr");
+    tr.addEventListener("click",()=>openDrawer(t.id));
+    const dots=["hiv","tb","malaria"].map(d=>`<span class="dd ${t.diseases.includes(d)?'on':''}" title="${DISEASE_LABEL[d]}"></span>`).join("");
+    tr.innerHTML=`
+      <td>
+        <div class="tname">${t.name}</div>
+        <div class="tvendor">${t.vendor}</div>
+      </td>
+      <td><span class="status-tag ${sm.cls}">${sm.label}</span></td>
+      <td class="num"><div class="disease-dots" style="justify-content:flex-end">${dots}</div></td>
+      <td class="num">
+        <div class="score-cell"><div class="score-bar"><i style="width:${t.manufac}%;background:${barColor(t.manufac)}"></i></div><span class="scorenum">${t.manufac}</span></div>
+      </td>
+      <td class="num">
+        <div class="score-cell"><div class="score-bar"><i style="width:${t.readiness}%;background:${barColor(t.readiness)}"></i></div><span class="scorenum">${t.readiness}</span></div>
+      </td>
+      <td class="num">
+        <div class="score-cell"><div class="score-bar"><i style="width:${t._comp}%;background:${sm.color}"></i></div><span class="scorenum" style="color:${sm.color};font-weight:600">${t._comp}</span></div>
+      </td>`;
+    tb.appendChild(tr);
+  });
+}
+
+/* header sort */
+document.querySelectorAll("thead th").forEach(th=>{
+  th.addEventListener("click",()=>{
+    const k=th.dataset.sort;
+    if(sortKey===k){sortDir*=-1;} else {sortKey=k; sortDir = (k==="name")?1:-1;}
+    document.querySelectorAll("thead th .arr").forEach(a=>a.textContent="");
+    th.querySelector(".arr").textContent = sortDir===-1?"▼":"▲";
+    renderTable();
+  });
+});
+/* disease chips */
+document.querySelectorAll(".chip[data-d]").forEach(c=>{
+  c.addEventListener("click",()=>{
+    const d=c.dataset.d;
+    if(activeDiseases.has(d)){activeDiseases.delete(d);c.classList.remove("on");}
+    else{activeDiseases.add(d);c.classList.add("on");}
+    renderTable();
+  });
+});
+/* search */
+document.getElementById("search").addEventListener("input",e=>{searchTerm=e.target.value.trim().toLowerCase();renderTable();});
+/* mid only */
+document.getElementById("mid-only").addEventListener("change",e=>{
+  midOnly=e.target.checked; renderTable();
+  // dim non-mid bubbles in matrix
+  document.querySelectorAll("#matrix .bubble").forEach(g=>{
+    const t=TECH.find(x=>x.id===g.dataset.id);
+    g.classList.toggle("dim-out", midOnly && t._status!=="mid");
+  });
+});
+
+/* ---------------- DRAWER ---------------- */
+const drawer=document.getElementById("drawer");
+const scrim=document.getElementById("scrim");
+function openDrawer(id){
+  const t=TECH.find(x=>x.id===id);
+  const sm=STATUS_META[t._status];
+  const diseaseList = t.diseases.map(d=>DISEASE_LABEL[d]).concat(t.extra?["+ "+t.extra]:[]);
+  const bars=DIMS.map(([k,label])=>{
+    const v=t[k];
+    return `<div class="bar-row"><span class="bl">${label}</span><div class="bar-track"><i style="width:${v}%;background:${barColor(v)}"></i></div><span class="bv">${v}</span></div>`;
+  }).join("");
+  drawer.innerHTML=`
+    <div class="dr-head">
+      <button class="dr-close" aria-label="Close">×</button>
+      <div class="dr-status" style="color:${sm.color}">● ${sm.label.toUpperCase()}</div>
+      <h3>${t.name}</h3>
+      <div class="dr-vendor">${t.vendor}</div>
+    </div>
+    <div class="dr-body">
+      <div class="dr-composite">
+        <div class="big" style="color:${sm.color}">${t._comp}</div>
+        <div class="lbl">Composite<br>market-shaping<br>readiness</div>
+      </div>
+      <div class="dr-desc">${t.desc}</div>
+
+      <div class="dr-section-t">Disease coverage</div>
+      <div class="pill-row">${diseaseList.map(d=>`<span class="mini-pill">${d}</span>`).join("")}</div>
+
+      <div class="dr-section-t">Score breakdown</div>
+      ${bars}
+
+      <div class="dr-section-t">Distributed manufacturability — the Atom Factory lens</div>
+      <div class="dr-desc">${t.manufacNote}</div>
+
+      <div class="dr-section-t">Regulatory &amp; procurement path</div>
+      <div class="dr-desc">${t.pqNote}</div>
+
+      <div class="dr-section-t">Co-financing candidates</div>
+      <div class="pill-row">${t.cofinList.map(c=>`<span class="mini-pill">${c}</span>`).join("")}</div>
+
+      <div class="dr-section-t">Recommended market-shaping action</div>
+      <div class="action-box"><div class="at">Proposed intervention</div>${t.action}</div>
+    </div>`;
+  drawer.querySelector(".dr-close").addEventListener("click",closeDrawer);
+  drawer.classList.add("open");
+  scrim.classList.add("open");
+}
+function closeDrawer(){drawer.classList.remove("open");scrim.classList.remove("open");}
+scrim.addEventListener("click",closeDrawer);
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDrawer();});
+
+/* ---------------- INIT ---------------- */
+drawMatrix();
+renderTable();
+</script>
+</body>
+</html>

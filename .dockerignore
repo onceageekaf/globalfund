@@ -1,0 +1,10 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.*
+*.md
+market-shaping-readiness-command-centre.html
+.DS_Store
+npm-debug.log*
